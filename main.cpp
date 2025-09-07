@@ -50,10 +50,6 @@ void drawPriorityBadge(Priority pr) {
 }
 
 int main() {
-    // manually entering some tasks
-    Tasks.emplace_back("Eat", "Eat lasagna", Priority::MEDIUM);
-    Tasks.emplace_back("Play", "Play football", Priority::LOW);
-
 // Init GLFW
     if (!glfwInit()) return -1;
 
@@ -73,8 +69,8 @@ int main() {
     ImGuiIO& io = ImGui::GetIO(); 
 
     // Load a TTF font
-    io.Fonts->AddFontFromFileTTF("fonts/Roboto-Regular.ttf", 20.0f);
-    io.Fonts->AddFontFromFileTTF("fonts/Roboto-Bold.ttf", 20.0f);  
+    io.Fonts->AddFontFromFileTTF("fonts/Poppins-Regular.ttf", 24.0f);
+    io.Fonts->AddFontFromFileTTF("fonts/Poppins-Bold.ttf", 24.0f);  
 
     // Setup Dear ImGui style
     ImGui::StyleColorsDark();
@@ -152,7 +148,8 @@ int main() {
         ImGuiWindowFlags flags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove;
         ImGui::Begin("Task List", nullptr, flags);
 
-        for (const auto& task : Tasks) {
+        for (int i = 0; i < Tasks.size(); i++) {
+            auto&task = Tasks[i];
             int pr = (task.get_task_priority() == Priority::LOW) ? 0 :
                     (task.get_task_priority() == Priority::MEDIUM) ? 1 : 2;
 
@@ -196,6 +193,13 @@ int main() {
 
             ImGui::EndGroup();
 
+            float buttonWidth = 71.0f;
+            ImGui::SameLine(ImGui::GetWindowWidth() - buttonWidth - 20); // 20px padding
+            if (ImGui::Button(("Delete##" + std::to_string(i)).c_str(), ImVec2(buttonWidth, 0))) {
+                Tasks.erase(Tasks.begin() + i);
+                i--; // adjust index after erasing
+            }
+
             ImGui::Separator(); // line between tasks
         }
 
@@ -203,18 +207,31 @@ int main() {
 
 
         // --- ADD TASK POPUP ---
+
+        // Temporarily change window corner rounding
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 12.0f);  // try 10–15 for softer curves
         if (ImGui::BeginPopupModal("Add Task Popup", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
-            ImGui::InputText("Name", task_name, IM_ARRAYSIZE(task_name));
-            ImGui::InputText("Description", task_descrp, IM_ARRAYSIZE(task_descrp));
+            ImGui::Text("Name"); 
+            ImGui::SameLine(120);   // push input to the right (120 px from left edge)
+            ImGui::InputText("##Name", task_name, IM_ARRAYSIZE(task_name));
+            ImGui::Dummy(ImVec2(0, 3));
+            // Description row
+            ImGui::Text("Description"); 
+            ImGui::SameLine(120);
+            ImGui::InputText("##Description", task_descrp, IM_ARRAYSIZE(task_descrp));
+            ImGui::Dummy(ImVec2(0, 3));
+            // Priority row
+            ImGui::Text("Priority"); 
+            ImGui::SameLine(120);
             const char* priorities[] = { "LOW", "MEDIUM", "HIGH" };
-            ImGui::Combo("Priority", &selected_priority, priorities, IM_ARRAYSIZE(priorities));
+            ImGui::Combo("##Priority", &selected_priority, priorities, IM_ARRAYSIZE(priorities));
+            ImGui::Dummy(ImVec2(0, 6));
 
             if (ImGui::Button("Add", ImVec2(120, 0))) {
                 Priority pr = (selected_priority == 0) ? Priority::LOW :
                             (selected_priority == 1) ? Priority::MEDIUM : Priority::HIGH;
                 Tasks.emplace_back(std::string(task_name), std::string(task_descrp), pr);
 
-                // Reset fields
                 task_name[0] = '\0';
                 task_descrp[0] = '\0';
                 selected_priority = 0;
@@ -228,6 +245,7 @@ int main() {
 
             ImGui::EndPopup();
         }
+        ImGui::PopStyleVar();  // restore rounding back
 
         // --- END UI CODE ---
 
