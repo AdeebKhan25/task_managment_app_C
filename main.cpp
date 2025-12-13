@@ -5,13 +5,32 @@
 #include <stdio.h>
 #include <string>
 #include <vector>
+#include <algorithm>
+#include <fstream>
+#include <sstream>
+
 
 enum class Priority { LOW, MEDIUM, HIGH };
+
+int priority_rank(Priority p) {
+    switch (p) {
+        case Priority::HIGH:   return 0;
+        case Priority::MEDIUM: return 1;
+        case Priority::LOW:    return 2;
+    }
+    return 3; // fallback
+}
+
 
 // Input buffers
 static char task_name[128] = "";
 static char task_descrp[256] = "";
 static int selected_priority = 0; // 0=LOW, 1=MEDIUM, 2=HIGH
+static bool open_edit_task = false;
+static int editing_task_index = -1;
+static bool open_delete_confirm = false;
+static int delete_task_index = -1;
+
 
 class Task {
 private:
@@ -30,6 +49,61 @@ public:
 };
 
 std::vector <Task> Tasks;
+
+void sortTasksByPriorityFIFO() {
+    stable_sort(Tasks.begin(), Tasks.end(),
+        [](const Task& a, const Task& b) {
+            return priority_rank(a.get_task_priority()) <
+                   priority_rank(b.get_task_priority());
+        });
+}
+
+void saveTasksToFile() {
+    std::ofstream out("tasks.txt");
+    if (!out.is_open()) return;
+
+    for (const auto& task : Tasks) {
+        std::string pr =
+            (task.get_task_priority() == Priority::LOW) ? "LOW" :
+            (task.get_task_priority() == Priority::MEDIUM) ? "MEDIUM" : "HIGH";
+
+        out << pr << "|"
+            << task.get_task_name() << "|"
+            << task.get_task_descrp() << "\n";
+    }
+
+    out.close();
+}
+
+
+void loadTasksFromFile() {
+    std::ifstream in("tasks.txt");
+    if (!in.is_open()) return;
+
+    Tasks.clear();
+    std::string line;
+
+    while (std::getline(in, line)) {
+        std::stringstream ss(line);
+        std::string prStr, name, descr;
+
+        if (!std::getline(ss, prStr, '|')) continue;
+        if (!std::getline(ss, name, '|')) continue;
+        if (!std::getline(ss, descr)) continue;
+
+        Priority pr =
+            (prStr == "LOW") ? Priority::LOW :
+            (prStr == "MEDIUM") ? Priority::MEDIUM : Priority::HIGH;
+
+        Tasks.emplace_back(name, descr, pr);
+    }
+
+    in.close();
+    sortTasksByPriorityFIFO();
+}
+
+
+
 
 // Helper to draw colored priority badge
 void drawPriorityBadge(Priority pr) {
@@ -50,7 +124,7 @@ void drawPriorityBadge(Priority pr) {
 }
 
 int main() {
-// Init GLFW
+    // Init GLFW
     if (!glfwInit()) return -1;
 
     // Setup OpenGL version (3.0+ works fine)
@@ -88,6 +162,9 @@ int main() {
     // Filtering state
     static int filter_priority = -1; // -1 = All, 0 = Low, 1 = Medium, 2 = High
 
+    // Load the tasks from file
+    loadTasksFromFile();
+
     // Main loop
     while (!glfwWindowShouldClose(window)) {
         glfwPollEvents();
@@ -116,6 +193,9 @@ int main() {
 
         // Add Task button
         if (ImGui::Button("+ Add Task")) {
+            task_name[0] = '\0';
+            task_descrp[0] = '\0';
+            selected_priority = 0;
             open_add_task = true;  // open popup
         }
 
@@ -140,6 +220,26 @@ int main() {
                 ImVec2(0.5f, 0.5f) // anchor: center
             );
             open_add_task = false;
+        }
+        // Edit popup if flag is set
+        if (open_edit_task) {
+            ImGui::OpenPopup("Edit Task Popup");
+            ImGui::SetNextWindowPos(
+                ImVec2(io.DisplaySize.x * 0.5f, io.DisplaySize.y * 0.5f),
+                ImGuiCond_Always,
+                ImVec2(0.5f, 0.5f)
+            );
+            open_edit_task = false;
+        }
+        // Delete pop up if flag is set
+        if (open_delete_confirm) {
+            ImGui::OpenPopup("Confirm Delete");
+            ImGui::SetNextWindowPos(
+                ImVec2(io.DisplaySize.x * 0.5f, io.DisplaySize.y * 0.5f),
+                ImGuiCond_Always,
+                ImVec2(0.5f, 0.5f)
+            );
+            open_delete_confirm = false;
         }
 
         // --- FULLSCREEN TASK VIEW ---
@@ -193,11 +293,30 @@ int main() {
 
             ImGui::EndGroup();
 
-            float buttonWidth = 71.0f;
-            ImGui::SameLine(ImGui::GetWindowWidth() - buttonWidth - 20); // 20px padding
-            if (ImGui::Button(("Delete##" + std::to_string(i)).c_str(), ImVec2(buttonWidth, 0))) {
-                Tasks.erase(Tasks.begin() + i);
-                i--; // adjust index after erasing
+            float editWidth = 55.0f;
+            float deleteWidth = 71.0f;
+            float rightPadding = 20.0f;
+
+            // position Edit button
+            ImGui::SameLine(ImGui::GetWindowWidth() - (editWidth + deleteWidth + 10) - rightPadding);
+            if (ImGui::Button(("Edit##" + std::to_string(i)).c_str(), ImVec2(editWidth, 0))) {
+
+                // load task data into buffers
+                strncpy(task_name, task.get_task_name().c_str(), IM_ARRAYSIZE(task_name));
+                strncpy(task_descrp, task.get_task_descrp().c_str(), IM_ARRAYSIZE(task_descrp));
+
+                selected_priority =
+                    (task.get_task_priority() == Priority::LOW) ? 0 :
+                    (task.get_task_priority() == Priority::MEDIUM) ? 1 : 2;
+
+                editing_task_index = i;
+                open_edit_task = true;
+            }
+
+            ImGui::SameLine();
+            if (ImGui::Button(("Delete##" + std::to_string(i)).c_str(), ImVec2(deleteWidth, 0))) {
+                delete_task_index = i;
+                open_delete_confirm = true;
             }
 
             ImGui::Separator(); // line between tasks
@@ -207,7 +326,6 @@ int main() {
 
 
         // --- ADD TASK POPUP ---
-
         // Temporarily change window corner rounding
         ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 12.0f);  // try 10–15 for softer curves
         if (ImGui::BeginPopupModal("Add Task Popup", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
@@ -231,6 +349,8 @@ int main() {
                 Priority pr = (selected_priority == 0) ? Priority::LOW :
                             (selected_priority == 1) ? Priority::MEDIUM : Priority::HIGH;
                 Tasks.emplace_back(std::string(task_name), std::string(task_descrp), pr);
+                sortTasksByPriorityFIFO();
+                saveTasksToFile();
 
                 task_name[0] = '\0';
                 task_descrp[0] = '\0';
@@ -246,6 +366,79 @@ int main() {
             ImGui::EndPopup();
         }
         ImGui::PopStyleVar();  // restore rounding back
+
+        // --- EDIT TASK POPUP ---
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 12.0f);
+        if (ImGui::BeginPopupModal("Edit Task Popup", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+
+            ImGui::Text("Name");
+            ImGui::SameLine(120);
+            ImGui::InputText("##EditName", task_name, IM_ARRAYSIZE(task_name));
+            ImGui::Dummy(ImVec2(0, 3));
+
+            ImGui::Text("Description");
+            ImGui::SameLine(120);
+            ImGui::InputText("##EditDescription", task_descrp, IM_ARRAYSIZE(task_descrp));
+            ImGui::Dummy(ImVec2(0, 3));
+
+            ImGui::Text("Priority");
+            ImGui::SameLine(120);
+            const char* priorities[] = { "LOW", "MEDIUM", "HIGH" };
+            ImGui::Combo("##EditPriority", &selected_priority, priorities, IM_ARRAYSIZE(priorities));
+            ImGui::Dummy(ImVec2(0, 6));
+
+            if (ImGui::Button("Save", ImVec2(120, 0))) {
+                if (editing_task_index >= 0 && editing_task_index < Tasks.size()) {
+
+                    Priority pr =
+                        (selected_priority == 0) ? Priority::LOW :
+                        (selected_priority == 1) ? Priority::MEDIUM : Priority::HIGH;
+
+                    Tasks[editing_task_index] = Task(task_name, task_descrp, pr);
+                    sortTasksByPriorityFIFO();
+                    saveTasksToFile();
+                }
+
+                editing_task_index = -1;
+                ImGui::CloseCurrentPopup();
+            }
+
+            ImGui::SameLine();
+            if (ImGui::Button("Cancel", ImVec2(120, 0))) {
+                editing_task_index = -1;
+                ImGui::CloseCurrentPopup();
+            }
+
+            ImGui::EndPopup();
+        }
+        ImGui::PopStyleVar();
+
+        // --- DELETE POPUP ---
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 12.0f);
+        if (ImGui::BeginPopupModal("Confirm Delete", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+
+            ImGui::Text("Are you sure you want to delete this task?");
+            ImGui::Dummy(ImVec2(0, 10));
+
+            if (ImGui::Button("Delete", ImVec2(120, 0))) {
+                if (delete_task_index >= 0 && delete_task_index < Tasks.size()) {
+                    Tasks.erase(Tasks.begin() + delete_task_index);
+                    sortTasksByPriorityFIFO();
+                    saveTasksToFile();
+                }
+                delete_task_index = -1;
+                ImGui::CloseCurrentPopup();
+            }
+
+            ImGui::SameLine();
+            if (ImGui::Button("Cancel", ImVec2(120, 0))) {
+                delete_task_index = -1;
+                ImGui::CloseCurrentPopup();
+            }
+
+            ImGui::EndPopup();
+        }
+        ImGui::PopStyleVar();
 
         // --- END UI CODE ---
 

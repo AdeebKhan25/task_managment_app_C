@@ -1,0 +1,2 @@
+MEDIUM|Play GTA 5|Complete mission and save checkpoint
+LOW|Buy groceries|Milk, eggs, bread
