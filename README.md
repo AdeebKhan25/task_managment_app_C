@@ -78,15 +78,19 @@ task_managment_app_CPP/
 ## Screenshots
 
 1. Main Task View
+   
 ![Main Task View](https://github.com/user-attachments/assets/e8cf40cd-797c-4bc0-95e6-18dbd303f228)
 
 2. Add Task Popup
+   
 ![Add Task Popup](https://github.com/user-attachments/assets/7cad213d-74ae-44f2-af67-01aeafe25bc1)
 
 3. Edit Task Popup
+   
 ![Edit Task Popup](https://github.com/user-attachments/assets/fc4af2e5-7ab7-4bd6-b06c-723bd4abb751)
 
-4. Delete TAsk Popup
+4. Delete Task Popup
+   
 ![Delete Confirmation](https://github.com/user-attachments/assets/48d1a889-ee1c-47e0-8739-979552535ed2)
 
 ## Known Limitations
