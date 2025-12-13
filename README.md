@@ -18,6 +18,16 @@ This project focuses on clean UI, correct data handling, and fundamental C++ des
 
 ## Getting Started
 
+### Prerequisites -
+1. g++ (C++17 or newer)
+2. glfw
+3. OpenGL development libraries
+4. On Ubuntu/WSL -
+```bash
+sudo apt update
+sudo apt install build-essential git libglfw3-dev libgl1-mesa-dev
+```
+
 To run the app locally or build upon it, follow these steps:
 
 1. Clone the repository:
@@ -40,11 +50,6 @@ chmod +x build.sh
 ```bash
 ./task_management_app
 ```
-
-### Prerequisites -
-1. g++ (C++17 or newer)
-2. glfw
-3. OpenGL development libraries
 
 ## Tech Stack
 
@@ -80,17 +85,17 @@ task_managment_app_CPP/
 
 ## Future Improvements
 
-1.Codebase refactor (headers / source separation)
+1. Codebase refactor (headers / source separation)
 2. Keyboard shortcuts
 3. Task deadlines
 4. Search bar
 5. Export / import tasks
-
+   
 ## License
 
-Project Code: MIT License
-Dear ImGui: MIT License
-Fonts: SIL Open Font License / Apache 2.0 (see respective font licenses)
+1. Project Code: MIT License
+2. Dear ImGui: MIT License
+3. Fonts: SIL Open Font License / Apache 2.0 (see respective font licenses)
 
 ### Further Assistance
 If you need any more help or have other questions, feel free to ask. Happy coding! 🚀
