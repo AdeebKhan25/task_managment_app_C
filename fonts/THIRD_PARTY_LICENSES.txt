@@ -1,0 +1,17 @@
+This project uses the following third-party components:
+
+ImGui
+License: MIT
+Copyright (c) Omar Cornut
+
+Roboto Font
+License: Apache License 2.0
+Copyright Google
+
+Poppins Font
+License: SIL Open Font License 1.1
+Copyright Indian Type Foundry
+
+Quicksand Font
+License: SIL Open Font License 1.1
+Copyright Andrew Paglinawan

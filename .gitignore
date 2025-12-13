@@ -1,0 +1,4 @@
+/build
+*.o
+*.exe
+task_management_app
