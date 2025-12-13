@@ -77,7 +77,9 @@ task_managment_app_CPP/
 
 ## Screenshots
 
-![Main Task View](https://github.com/user-attachments/assets/c7ab76e5-85ec-4115-bfff-441986ce20b4)
+![Main Task View](https://github.com/user-attachments/assets/e8cf40cd-797c-4bc0-95e6-18dbd303f228)
+
+![Add Task Popup](https://github.com/user-attachments/assets/7cad213d-74ae-44f2-af67-01aeafe25bc1)
 
 ![Edit Task Popup](https://github.com/user-attachments/assets/fc4af2e5-7ab7-4bd6-b06c-723bd4abb751)
 
