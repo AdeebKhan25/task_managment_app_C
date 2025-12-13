@@ -77,18 +77,11 @@ task_managment_app_CPP/
 
 ## Screenshots
 
+![Main Task View](https://github.com/user-attachments/assets/c7ab76e5-85ec-4115-bfff-441986ce20b4)
 
-<img width="967" height="720" alt="Screenshot 2025-12-13 182225" src="https://github.com/user-attachments/assets/c7ab76e5-85ec-4115-bfff-441986ce20b4" />
+![Edit Task Popup](https://github.com/user-attachments/assets/fc4af2e5-7ab7-4bd6-b06c-723bd4abb751)
 
-
-<img width="971" height="720" alt="Screenshot 2025-12-13 182503" src="https://github.com/user-attachments/assets/a40c0912-ca8b-445d-abba-5a627af344ea" />
-
-
-<img width="970" height="722" alt="Screenshot 2025-12-13 182551" src="https://github.com/user-attachments/assets/fc4af2e5-7ab7-4bd6-b06c-723bd4abb751" />
-
-
-<img width="966" height="721" alt="Screenshot 2025-12-13 182615" src="https://github.com/user-attachments/assets/48d1a889-ee1c-47e0-8739-979552535ed2" />
-
+![Delete Confirmation](https://github.com/user-attachments/assets/48d1a889-ee1c-47e0-8739-979552535ed2)
 
 ## Known Limitations
 
